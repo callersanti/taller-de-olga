@@ -1,0 +1,101 @@
+---
+import Pieza from "@/components/Pieza.astro";
+import Puntada from "@/components/Puntada.astro";
+import Boton from "@/components/Boton.astro";
+import { NEGOCIO } from "@/config/negocio";
+---
+
+{/* Única sección sobre pino. El contraste no es estético: marca dónde
+    para el catálogo y empieza la persona, que es lo que de verdad vende. */}
+<section class="olga" id="olga">
+  <div class="wrap">
+    <Pieza numero="04" titulo="Quién cose" oscuro />
+
+    <div class="olga__grid">
+      <div class="olga__foto">
+        <span class="anota">
+          TODO — Foto de Olga.<br />En su taller, con luz natural,<br />trabajando. No posando.
+        </span>
+      </div>
+
+      <div>
+        <p class="anota">{NEGOCIO.aniosOficio} años · Empírica · Guayabal</p>
+        <h2>Olga María<br />Calle Rojas</h2>
+
+        <p>
+          Olga aprendió a coser sin escuela. Aprendió en el piso de las empresas
+          de confección de Medellín, donde la puntada mala no se discute: se
+          devuelve. Cuarenta años después mide con la mano y corta sin dudar.
+        </p>
+        <p>
+          Se pensionó. Pudo haber guardado las máquinas. En vez de eso montó el
+          taller en la sala de su casa y sigue recibiendo trabajo — porque le
+          gusta, no porque le toque.
+        </p>
+        <p class="todo">
+          [TODO — Un párrafo concreto: el trabajo del que está más orgullosa.
+          Un arreglo que nadie más quiso hacer, un cliente que volvió diez años después.]
+        </p>
+
+        <blockquote class="cita">
+          [TODO — Una frase suya, textual. Grábala hablando y transcríbela.
+          Si la escribes tú, se nota.]
+        </blockquote>
+
+        <p class="no">
+          <span class="anota no__flecha">↳</span>
+          No hace ropa interior. Y no piensa cambiar de opinión.
+        </p>
+
+        <Puntada ancho="160px" suave class="sep" />
+
+        <p class="anota">La otra mitad del taller</p>
+        <p class="hijo">
+          <strong>Santiago</strong> es su hijo. Ingeniero de sistemas y estudiante
+          de diseño de moda. Él hizo esta página y el cotizador que usaste arriba;
+          ella le enseñó a distinguir una costura buena de una que va a reventar.
+        </p>
+        <p>
+          Cuarenta años de oficio empírico y una generación con formación formal,
+          en la misma sala. Eso es todo el taller.
+        </p>
+
+        <Boton href="/#contacto" variante="pino" class="cta">Hablar con Olga</Boton>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .olga { background: var(--pino); color: var(--hueso); margin-top: 96px; padding-block: 88px; }
+  .olga h2 { color: var(--hueso); margin-top: 14px; }
+  .olga p { color: rgba(244,242,237,.8); max-width: 56ch; }
+  .olga p + p { margin-top: 16px; }
+  .olga :global(.anota) { color: var(--salvia); }
+  .olga__grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 56px; align-items: center; }
+
+  .olga__foto {
+    aspect-ratio: 3 / 4; border-radius: var(--r);
+    border: 1px dashed rgba(244,242,237,.3);
+    background: repeating-linear-gradient(45deg, rgba(244,242,237,.05) 0 10px, transparent 10px 20px);
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px;
+  }
+  .olga__foto :global(.anota) { color: rgba(244,242,237,.55); }
+
+  .olga__grid > div:last-child > p:nth-of-type(1) { margin-top: 24px; }
+
+  .cita {
+    font-family: var(--display); font-weight: 400; font-style: italic;
+    font-size: 1.5rem; line-height: 1.3; letter-spacing: -.02em;
+    color: var(--hueso); margin: 28px 0; padding-left: 20px;
+    border-left: 2px solid var(--coral);
+  }
+  .no { font-size: .95rem; }
+  .no__flecha { color: var(--coral) !important; }
+  .hijo strong { color: var(--hueso); }
+  .sep { margin: 32px 0; }
+  .cta { margin-top: 26px; }
+  .todo { opacity: .55; }
+
+  @media (max-width: 900px) { .olga__grid { grid-template-columns: 1fr; gap: 34px; } }
+</style>

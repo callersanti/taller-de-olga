@@ -1,0 +1,108 @@
+---
+import Corte from "@/components/Corte.astro";
+import Pieza from "@/components/Pieza.astro";
+import { LIMITES, MAQUINAS } from "@/config/taller";
+
+/** Los servicios son datos. Añadir uno no toca el CSS ni el layout. */
+const SERVICIOS = [
+  {
+    etiqueta: "01 · Lo más pedido",
+    titulo: "Arreglos",
+    texto: "Dobladillos, cierres, entallar, cambiar forros, achicar, agrandar, recuperar prendas que ya no te sirven pero no quieres botar.",
+    maquinas: ["Plana", "Fileteadora"],
+  },
+  {
+    etiqueta: "02 · Lo más difícil",
+    titulo: "A la medida",
+    texto: "Camisas, pantalones, blusas. Se toma medida, se hace molde, se prueba, se ajusta. Tres visitas — o una si traes una prenda que ya te queda bien.",
+    maquinas: ["Plana", "Fileteadora", "Recubridora"],
+  },
+  {
+    etiqueta: "03 · Lo que se lleva",
+    titulo: "Piezas propias",
+    texto: "Cojines, bolsos de tela, fundas, cortinas, delantales. Tú eliges tela y medida. También se produce por lote pequeño.",
+    maquinas: ["Plana", "Fileteadora"],
+  },
+] as const;
+
+// Solo los límites marcados como públicos. Los otros son para el cotizador:
+// "no hacemos producción masiva" en la landing espanta al que sí quiere 20 cojines.
+const limitesPublicos = LIMITES.filter((l) => l.publico);
+---
+
+<section class="wrap" id="hace">
+  <Corte />
+  <Pieza numero="02" titulo="Qué se hace" />
+
+  <h2 class="titulo">Casi todo lo que pase por una aguja.</h2>
+  <p class="lead intro">
+    No hay catálogo. Hay capacidad. Estas son las tres formas en que la gente
+    llega al taller — y lo que cada una significa.
+  </p>
+
+  <ul class="tres">
+    {SERVICIOS.map((s) => (
+      <li class="card">
+        <span class="anota">{s.etiqueta}</span>
+        <h3>{s.titulo}</h3>
+        <p>{s.texto}</p>
+        <div class="card__maq"><span class="anota">{s.maquinas.join(" · ")}</span></div>
+      </li>
+    ))}
+  </ul>
+
+  <ul class="maqs">
+    {MAQUINAS.map((m, i) => (
+      <li class="maq">
+        <span class="anota">Máquina 0{i + 1}</span>
+        <b>{m.nombre}</b>
+        <span class="maq__d">{m.detalle}</span>
+      </li>
+    ))}
+  </ul>
+
+  {/* Decir que no, en público, antes de recibir el trabajo. Un negocio que
+      lista sus límites es un negocio al que le puedes creer los sí. */}
+  <div class="aviso">
+    <p><strong>Lo que no se hace aquí:</strong></p>
+    <ul>
+      {limitesPublicos.map((l) => <li><b>{l.que}</b> — {l.porque}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .titulo { max-width: 16ch; }
+  .intro { margin-top: 18px; margin-bottom: 36px; }
+
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; list-style: none; }
+  .card {
+    background: var(--hueso); border: 1px solid var(--linea); border-radius: var(--r);
+    padding: 24px; display: flex; flex-direction: column; gap: 12px;
+    transition: transform .22s ease, box-shadow .22s ease;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 20px 40px -30px rgba(20,22,26,.55); }
+  .card p { font-size: .94rem; color: #4a4d4c; }
+  .card__maq { margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--linea); }
+
+  .maqs {
+    margin-top: 26px; padding: 8px; list-style: none;
+    border: 1px solid var(--linea); border-radius: var(--r);
+    background: rgba(110,145,132,.09);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .maq { padding: 16px 18px; border-radius: 10px; background: var(--hueso); }
+  .maq b { font-family: var(--display); font-weight: 600; font-size: 1.02rem; display: block; margin: 6px 0 5px; }
+  .maq__d { font-size: .85rem; color: var(--tiza); line-height: 1.45; }
+
+  .aviso {
+    margin-top: 16px; padding: 14px 18px;
+    border-left: 2px solid var(--coral); border-radius: 0 8px 8px 0;
+    background: rgba(228,103,74,.06); font-size: .9rem; color: #4a4d4c;
+  }
+  .aviso ul { margin-top: 8px; padding-left: 0; list-style: none; }
+  .aviso li { margin-bottom: 4px; }
+
+  @media (max-width: 900px) { .tres { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .maqs { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,52 @@
+---
+/**
+ * BOTÓN — polimórfico: renderiza <a> si recibe href, <button> si no.
+ * Existe porque en el prototipo había ocho botones con estilos copiados a
+ * mano y tres variantes distintas del mismo hover. Un cambio de radio
+ * implicaba ocho ediciones y siete oportunidades de olvidar una.
+ */
+interface Props {
+  variante?: "coral" | "linea" | "pino";
+  href?: string;
+  externo?: boolean;
+  ancho?: boolean;
+  type?: "button" | "submit";
+  id?: string;
+  class?: string;
+}
+const {
+  variante = "coral", href, externo = false, ancho = false,
+  type = "button", id, class: clase = "",
+} = Astro.props;
+
+const Tag = href ? "a" : "button";
+// noopener no es opcional: sin él, la pestaña destino accede a window.opener.
+const attrs = href
+  ? { href, ...(externo && { target: "_blank", rel: "noopener noreferrer" }) }
+  : { type };
+---
+
+<Tag class:list={["btn", `btn--${variante}`, { "btn--ancho": ancho }, clase]} id={id} {...attrs}>
+  <slot />
+</Tag>
+
+<style>
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    font-family: var(--texto); font-size: .94rem; font-weight: 600;
+    padding: 14px 24px; border-radius: 999px; border: 1px solid transparent;
+    text-decoration: none; cursor: pointer;
+    transition: transform .16s ease, background .16s ease, color .16s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn--ancho { width: 100%; }
+
+  .btn--coral { background: var(--coral); color: #fff; }
+  .btn--coral:hover:not(:disabled) { background: var(--coral-hover); }
+
+  .btn--linea { border-color: var(--tinta); background: transparent; color: var(--tinta); }
+  .btn--linea:hover:not(:disabled) { background: var(--tinta); color: var(--papel); }
+
+  .btn--pino { background: var(--hueso); color: var(--pino); }
+</style>

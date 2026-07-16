@@ -1,0 +1,16 @@
+---
+/**
+ * PUNTADA — el elemento firma de la marca.
+ * Es un <hr> real, no un <div>: semánticamente sí es una separación temática.
+ */
+interface Props { ancho?: string; suave?: boolean; class?: string }
+const { ancho = "200px", suave = false, class: clase = "" } = Astro.props;
+---
+<hr class:list={["puntada", { "puntada--suave": suave }, clase]} style={`max-width:${ancho}`} />
+<style>
+  .puntada {
+    height: 2px; border: 0;
+    background: repeating-linear-gradient(90deg, var(--coral) 0 9px, transparent 9px 17px);
+  }
+  .puntada--suave { opacity: .45; }
+</style>

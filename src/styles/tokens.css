@@ -1,0 +1,42 @@
+/* ══════════════════════════════════════════════════════════════════
+   EL TALLER DE OLGA · tokens de marca
+   Pégalo en src/styles/tokens.css y no definas colores en ningún otro lado.
+   ══════════════════════════════════════════════════════════════════ */
+
+:root{
+
+  /* ── COLOR ───────────────────────────────────────────────────────
+     Regla del sistema: la SALVIA manda, el CORAL solo puntúa.
+     Coral = el hilo. Si aparece en más del 5% de la pantalla, sobra.  */
+
+  --tinta:  #14161A;   /* negro frío. Texto. Nunca #000.               */
+  --papel:  #E7E3D9;   /* papel de molde. Fondo global.                */
+  --hueso:  #F4F2ED;   /* tarjetas y superficies elevadas.             */
+  --salvia: #6E9184;   /* color de marca dominante. La aguja.          */
+  --pino:   #263B35;   /* secciones oscuras. Reemplaza al negro.       */
+  --coral:  #E4674A;   /* acento único. El hilo, los CTA, la puntada.  */
+  --tiza:   #8B877D;   /* texto secundario, anotaciones.               */
+
+  --linea:  rgba(20,22,26,.14);   /* bordes y líneas de corte          */
+  --coral-hover: #CF5539;
+
+  /* ── TIPOGRAFÍA ─────────────────────────────────────────────────
+     3 familias, 3 trabajos. Ninguna hace dos.                        */
+
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;  /* títulos */
+  --texto:   'Instrument Sans', system-ui, sans-serif;      /* lectura */
+  --anota:   'Martian Mono', ui-monospace, monospace;       /* marcas de molde */
+
+  /* ── ESCALA ─────────────────────────────────────────────────────── */
+  --t-h1: clamp(2.9rem, 7.2vw, 5.4rem);
+  --t-h2: clamp(2rem, 4.4vw, 3.2rem);
+  --t-h3: 1.35rem;
+  --t-base: 17px;
+  --t-anota: 11px;
+
+  --track-display: -.03em;   /* los títulos van apretados */
+  --track-anota:  .14em;     /* las anotaciones van abiertas */
+
+  --ancho: 1180px;
+  --r: 14px;
+}

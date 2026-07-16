@@ -1,0 +1,75 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import type { GetStaticPaths } from "astro";
+import Base from "@/layouts/Base.astro";
+import Puntada from "@/components/Puntada.astro";
+import Boton from "@/components/Boton.astro";
+import { linkWhatsApp } from "@/config/negocio";
+
+/**
+ * Genera una página estática por tip en build time. Cero servidor, cero
+ * base de datos: el hosting de todo el blog cuesta exactamente 0.
+ */
+export const getStaticPaths: GetStaticPaths = async () => {
+  const tips = await getCollection("tips", ({ data }) => import.meta.env.DEV || !data.borrador);
+  return tips.map((tip) => ({ params: { id: tip.id }, props: { tip } }));
+};
+
+/**
+ * Astro NO infiere los props desde getStaticPaths — llegan como `unknown`.
+ * Declarar Props es lo que hace que un typo en `tip.data.titulo` rompa el
+ * build en vez de renderizar "undefined" en producción.
+ */
+interface Props { tip: CollectionEntry<"tips"> }
+const { tip } = Astro.props;
+const { Content } = await render(tip);
+
+// Todo tip termina en el cotizador. Un tip que solo informa es contenido;
+// un tip que informa y ofrece resolver es marketing.
+const wa = linkWhatsApp(`Hola Olga! Leí el tip "${tip.data.titulo}" y quiero preguntarte algo.`);
+---
+
+<Base titulo={`${tip.data.titulo} — El Taller de Olga`} descripcion={tip.data.resumen}>
+  <article class="wrap art">
+    <p class="anota">
+      {tip.data.categoria} · {tip.data.minutos} min ·
+      <time datetime={tip.data.fecha.toISOString()}>
+        {tip.data.fecha.toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" })}
+      </time>
+    </p>
+
+    <h1>{tip.data.titulo}</h1>
+    <p class="lead">{tip.data.resumen}</p>
+    <Puntada ancho="200px" class="sep" />
+
+    <div class="prosa"><Content /></div>
+
+    <aside class="cierre">
+      <p class="anota">¿Necesitas que lo hagan?</p>
+      <p class="cierre__p">Olga lo cotiza con una foto en 15 segundos.</p>
+      <div class="cierre__btns">
+        <Boton href="/#cotizador">Cotizar con una foto</Boton>
+        <Boton href={wa} variante="linea" externo>Preguntar por WhatsApp</Boton>
+      </div>
+    </aside>
+  </article>
+</Base>
+
+<style>
+  .art { max-width: 720px; padding-top: 56px; }
+  .art h1 { margin: 16px 0 20px; font-size: clamp(2.2rem, 5vw, 3.4rem); }
+  .sep { margin: 32px 0; }
+
+  .prosa { font-size: 1.06rem; line-height: 1.75; }
+  .prosa :global(h2) { font-size: 1.6rem; margin: 40px 0 12px; }
+  .prosa :global(p) { margin-bottom: 18px; }
+  .prosa :global(img) { border-radius: var(--r); margin: 28px 0; }
+
+  .cierre {
+    margin-top: 56px; padding: 28px; border-radius: var(--r);
+    background: var(--pino); color: var(--hueso);
+  }
+  .cierre :global(.anota) { color: var(--salvia); }
+  .cierre__p { font-family: var(--display); font-size: 1.4rem; font-weight: 600; letter-spacing: -.02em; margin: 6px 0 20px; }
+  .cierre__btns { display: flex; gap: 10px; flex-wrap: wrap; }
+</style>

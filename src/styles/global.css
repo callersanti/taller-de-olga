@@ -1,0 +1,78 @@
+/* ══════════════════════════════════════════════════════════════════════
+   GLOBAL — solo lo que es de verdad global.
+   Todo lo demás vive con su componente (<style> en el .astro), que Astro
+   encapsula automáticamente. Si algo se puede scopear, no va aquí.
+   ══════════════════════════════════════════════════════════════════════ */
+
+@import "./tokens.css";
+
+/* ── Reset mínimo ─────────────────────────────────────────────────── */
+*,
+*::before,
+*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--texto);
+  font-size: var(--t-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; }
+
+/* Foco visible siempre. No es un detalle de accesibilidad opcional:
+   media Colombia navega con teclado en cibercafés y equipos viejos. */
+:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── Tipografía base ──────────────────────────────────────────────── */
+h1, h2, h3 {
+  font-family: var(--display);
+  line-height: 1.02;
+  letter-spacing: var(--track-display);
+}
+h1 { font-size: var(--t-h1); font-weight: 800; }
+h2 { font-size: var(--t-h2); font-weight: 800; letter-spacing: -.035em; }
+h3 { font-size: var(--t-h3); font-weight: 600; letter-spacing: -.02em; }
+
+/* ── Utilidades compartidas ───────────────────────────────────────── */
+.wrap { max-width: var(--ancho); margin-inline: auto; padding-inline: 24px; }
+
+.lead { font-size: 1.12rem; color: #3d403f; max-width: 52ch; }
+
+/* Anotación de molde: el vocabulario visual de toda la página. */
+.anota {
+  font-family: var(--anota);
+  font-size: var(--t-anota);
+  letter-spacing: var(--track-anota);
+  text-transform: uppercase;
+  color: var(--tiza);
+}
+
+/* Salta el nav para lectores de pantalla y usuarios de teclado. */
+.saltar {
+  position: absolute; left: -9999px;
+  background: var(--pino); color: var(--hueso);
+  padding: 12px 20px; border-radius: 0 0 8px 0; z-index: 100;
+}
+.saltar:focus { left: 0; top: 0; }
+
+/* ── Respeta a quien pidió menos movimiento ───────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  html { scroll-behavior: auto; }
+}

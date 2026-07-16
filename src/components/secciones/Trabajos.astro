@@ -1,0 +1,64 @@
+---
+import Corte from "@/components/Corte.astro";
+import Pieza from "@/components/Pieza.astro";
+
+/**
+ * TODO — LA TAREA MÁS IMPORTANTE DEL PROYECTO.
+ * Reemplaza estos placeholders por fotos reales y usa <Image> de astro:assets
+ * (optimiza a webp y evita el layout shift). Ninguna sección vende más que
+ * esta: sin fotos, el resto de la página es decoración.
+ */
+const PLACEHOLDERS = [
+  { texto: "Foto vertical · Entallar camisa · ANTES / DESPUÉS", alto: true },
+  { texto: "Cojines · foto real" },
+  { texto: "Bolso de tela" },
+  { texto: "Detalle de fileteado" },
+  { texto: "Cambio de cierre" },
+  { texto: "Manos de Olga en la plana" },
+  { texto: "Camisa a la medida" },
+] as const;
+---
+
+<section class="wrap" id="trabajos">
+  <Corte />
+  <Pieza numero="03" titulo="Trabajos" />
+
+  <div class="cabeza">
+    <h2>Antes y después.</h2>
+    <p class="lead">
+      La costura buena es la que no se nota. Por eso el antes importa tanto
+      como el después.
+    </p>
+  </div>
+
+  <ul class="gal">
+    {PLACEHOLDERS.map((p) => (
+      <li class:list={["ph", { "ph--alto": "alto" in p && p.alto }]}>
+        <span class="anota">{p.texto}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .cabeza { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 34px; }
+  .cabeza h2 { max-width: 14ch; }
+  .cabeza .lead { max-width: 40ch; margin: 0; }
+
+  .gal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; list-style: none; }
+  .ph {
+    aspect-ratio: 4 / 5; border-radius: 10px;
+    border: 1px dashed rgba(20,22,26,.24);
+    background:
+      repeating-linear-gradient(45deg, rgba(110,145,132,.09) 0 10px, transparent 10px 20px),
+      var(--hueso);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 14px;
+  }
+  .ph--alto { grid-row: span 2; aspect-ratio: 4 / 10; }
+
+  @media (max-width: 900px) {
+    .gal { grid-template-columns: repeat(2, 1fr); }
+    .ph--alto { grid-row: auto; aspect-ratio: 4 / 5; }
+  }
+</style>

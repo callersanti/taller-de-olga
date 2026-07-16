@@ -1,0 +1,84 @@
+---
+import Nav from "@/components/Nav.astro";
+import Footer from "@/components/Footer.astro";
+import { NEGOCIO } from "@/config/negocio";
+import "@/styles/global.css";
+
+/**
+ * LAYOUT BASE — el <head> se define una vez.
+ * En el prototipo el meta description no existía y el og: tampoco: cuando
+ * alguien compartía el link por WhatsApp salía un rectángulo vacío. Para un
+ * negocio que vive de que lo recomienden, eso es el canal principal roto.
+ */
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  /** Ruta absoluta a la imagen de compartir. */
+  og?: string;
+}
+const {
+  titulo = NEGOCIO.seo.titulo,
+  descripcion = NEGOCIO.seo.descripcion,
+  og = "/marca/og.jpg",
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+/**
+ * JSON-LD. Para un negocio local esto no es opcional: es lo que hace que
+ * Google muestre zona, horario y teléfono en el panel de la derecha.
+ */
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "ClothingStore",
+  name: NEGOCIO.nombre,
+  description: NEGOCIO.seo.descripcion,
+  founder: { "@type": "Person", name: NEGOCIO.costurera },
+  areaServed: { "@type": "City", name: "Medellín" },
+  address: { "@type": "PostalAddress", addressLocality: "Medellín", addressRegion: "Antioquia", addressCountry: "CO" },
+  sameAs: [NEGOCIO.redes.instagram, NEGOCIO.redes.tiktok, NEGOCIO.redes.facebook],
+  url: canonical.href,
+};
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonical} />
+
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:image" content={new URL(og, Astro.site)} />
+    <meta property="og:locale" content={NEGOCIO.seo.locale} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {/* preconnect antes de que el navegador descubra el @import: gana ~200ms
+        en 4G, que es un cuarto del presupuesto de LCP. */}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Martian+Mono:wght@400;600&display=swap"
+    />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </head>
+
+  {/* El número vive en data-wa para que cliente.ts no lo tenga hardcodeado
+      y siga habiendo una sola fuente de verdad (config/negocio.ts). */}
+  <body data-wa={NEGOCIO.whatsapp}>
+    <a href="#contenido" class="saltar">Saltar al contenido</a>
+    <Nav />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,42 @@
+---
+import { getCollection } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import Pieza from "@/components/Pieza.astro";
+
+const todos = await getCollection("tips", ({ data }) => import.meta.env.DEV || !data.borrador);
+const tips = todos.sort((a, b) => a.data.orden - b.data.orden);
+---
+
+<Base
+  titulo="Tips de costura — El Taller de Olga"
+  descripcion="Cuarenta años de oficio en tips de tres minutos. Arreglos, medidas y por qué tu ropa se daña donde se daña."
+>
+  <section class="wrap">
+    <Pieza numero="05" titulo="Todos los tips" />
+    <h1 class="t">Lo que Olga sabe<br />y nadie te dijo.</h1>
+
+    <ul class="lista">
+      {tips.map((t) => (
+        <li>
+          <a href={`/tips/${t.id}`}>
+            <h2>{t.data.titulo}</h2>
+            <p>{t.data.resumen}</p>
+            <span class="anota">{t.data.categoria} · {t.data.minutos} min</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .t { margin-bottom: 44px; }
+  .lista { list-style: none; border-top: 1px solid var(--linea); }
+  .lista a {
+    display: block; padding: 26px 14px; text-decoration: none;
+    border-bottom: 1px dashed var(--linea); transition: background .2s ease, padding-left .2s ease;
+  }
+  .lista a:hover { background: var(--hueso); padding-left: 24px; }
+  .lista h2 { font-size: 1.4rem; font-weight: 600; }
+  .lista p { font-size: .94rem; color: var(--tiza); margin: 6px 0 8px; max-width: 62ch; }
+</style>

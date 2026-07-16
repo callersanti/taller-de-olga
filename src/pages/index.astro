@@ -1,0 +1,24 @@
+---
+/**
+ * HOME — composición pura.
+ * Compara con el prototipo: 1.100 líneas de HTML+CSS+JS en un archivo.
+ * Aquí la página es la lista de sus secciones y nada más. Si mañana hay que
+ * mover Tips arriba de Trabajos, es mover una línea.
+ */
+import Base from "@/layouts/Base.astro";
+import Hero from "@/components/secciones/Hero.astro";
+import QueSeHace from "@/components/secciones/QueSeHace.astro";
+import Trabajos from "@/components/secciones/Trabajos.astro";
+import Olga from "@/components/secciones/Olga.astro";
+import Tips from "@/components/secciones/Tips.astro";
+import Contacto from "@/components/secciones/Contacto.astro";
+---
+
+<Base>
+  <Hero />
+  <QueSeHace />
+  <Trabajos />
+  <Olga />
+  <Tips />
+  <Contacto />
+</Base>

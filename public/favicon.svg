@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="El Taller de Olga">
+<rect width="64" height="64" fill="#E7E3D9" rx="12"/>
+<g transform="translate(7.0,5.0) scale(0.5)"><g fill="none" stroke-linecap="round">
+    <circle cx="50" cy="37" r="17" stroke="#263B35" stroke-width="9"/>
+    <path d="M50 54 L50 98" stroke="#263B35" stroke-width="9"/>
+    <path d="M10 80 C 10 48 26 37 50 37 C 74 37 90 50 90 26" stroke="#E4674A" stroke-width="7"/>
+  </g></g>
+</svg>

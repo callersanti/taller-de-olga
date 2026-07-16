@@ -1,0 +1,50 @@
+---
+import Cotizador from "@/components/cotizador/Cotizador.astro";
+import Puntada from "@/components/Puntada.astro";
+import { NEGOCIO } from "@/config/negocio";
+
+const CHIPS = [`${NEGOCIO.aniosOficio} años`, "Arreglos", "A la medida", "Piezas propias", "Cita previa"];
+---
+
+<header class="hero wrap">
+  <div class="hero__grid">
+    <div>
+      <p class="anota">Medellín · Guayabal · Taller en casa</p>
+      <h1>Aquí no hay tallas.<br /><em>Hay medidas.</em></h1>
+      <p class="lead hero__sub">
+        Olga lleva <strong>{NEGOCIO.aniosOficio} años cosiendo</strong> — los primeros en
+        las empresas de confección de Medellín, los últimos en la sala de su casa.
+        Arreglos que quedan invisibles, prendas hechas sobre tu cuerpo y no sobre
+        un promedio, y piezas propias.
+      </p>
+      <ul class="hero__chips">
+        {CHIPS.map((c) => <li class="chip">{c}</li>)}
+      </ul>
+      <Puntada ancho="200px" class="hero__puntada" />
+    </div>
+    <Cotizador />
+  </div>
+</header>
+
+<style>
+  .hero { padding-top: 56px; padding-bottom: 8px; }
+  .hero__grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 64px; align-items: start; }
+  .hero h1 { margin-top: 18px; }
+  .hero h1 em { font-style: normal; color: var(--salvia); }
+  .hero__sub { margin-top: 26px; }
+  .hero__puntada { margin-top: 34px; }
+
+  .hero__chips {
+    margin-top: 34px; padding-top: 20px; border-top: 1px dashed var(--linea);
+    display: flex; flex-wrap: wrap; gap: 8px 10px; list-style: none;
+  }
+  .chip {
+    font-family: var(--anota); font-size: 10px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--pino);
+    border: 1px solid rgba(38,59,53,.28); border-radius: 999px; padding: 5px 11px;
+  }
+
+  @media (max-width: 960px) {
+    .hero__grid { grid-template-columns: 1fr; gap: 44px; }
+  }
+</style>

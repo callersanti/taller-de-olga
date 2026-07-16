@@ -1,0 +1,67 @@
+---
+/**
+ * LOGO — una sola definición del isotipo para todo el proyecto.
+ * El SVG está inline (no <img src>) para que herede currentColor y no
+ * cueste una petición HTTP extra en el LCP.
+ *
+ * Los colores son props porque el mismo isotipo va sobre papel y sobre pino,
+ * y sobre pino la aguja tiene que ser hueso o desaparece.
+ */
+interface Props {
+  /** `marca` = solo isotipo · `completo` = isotipo + wordmark */
+  variante?: "marca" | "completo";
+  aguja?: string;
+  hilo?: string;
+  texto?: string;
+  tamano?: number;
+  class?: string;
+}
+const {
+  variante = "completo",
+  aguja = "var(--salvia)",
+  hilo = "var(--coral)",
+  texto = "var(--tinta)",
+  tamano = 26,
+  class: clase = "",
+} = Astro.props;
+---
+
+<span class:list={["logo", clase]}>
+  <svg
+    width={tamano} height={tamano * 1.08}
+    viewBox="0 0 100 108" fill="none" aria-hidden="true"
+  >
+    <g stroke-linecap="round">
+      {/* El ojo de la aguja. Es también la O de OLGA — de ahí sale el mark. */}
+      <circle cx="50" cy="37" r="17" stroke={aguja} stroke-width="7" />
+      {/* El cuerpo */}
+      <path d="M50 54 L50 98" stroke={aguja} stroke-width="7" />
+      {/* El hilo pasando por el ojo. Único uso de coral en el logo. */}
+      <path
+        d="M10 80 C 10 48 26 37 50 37 C 74 37 90 50 90 26"
+        stroke={hilo} stroke-width="5.5"
+      />
+    </g>
+  </svg>
+
+  {variante === "completo" && (
+    <span class="logo__txt" style={`--c:${texto}`}>
+      <span class="logo__sup">EL TALLER DE</span>
+      <span class="logo__name">OLGA</span>
+    </span>
+  )}
+</span>
+
+<style>
+  .logo { display: flex; align-items: center; gap: 11px; }
+  .logo__txt { display: flex; flex-direction: column; line-height: 1; color: var(--c); }
+  .logo__sup {
+    font-family: var(--anota);
+    font-size: 8px; font-weight: 600; letter-spacing: .26em;
+    color: var(--tiza); margin-bottom: 2px;
+  }
+  .logo__name {
+    font-family: var(--display);
+    font-weight: 800; font-size: 1.45rem; letter-spacing: -.045em;
+  }
+</style>

@@ -1,0 +1,181 @@
+---
+/**
+ * COTIZADOR — el diferenciador del negocio, y por eso está en el hero
+ * y no escondido al final de la página.
+ *
+ * Markup y estilos aquí; la lógica en ./cliente.ts. El script se marca sin
+ * directiva de cliente porque Astro lo procesa, tipa y hace bundle igual,
+ * y solo se carga en las páginas que montan este componente.
+ */
+import Boton from "@/components/Boton.astro";
+
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+---
+
+<div class="cot" id="cotizador">
+  <div class="cot__top">
+    <div>
+      <p class="cot__title">Cotiza con una foto</p>
+      <p class="anota">Respuesta en 15 segundos</p>
+    </div>
+    <span class="anota cot__vivo">● En línea</span>
+  </div>
+
+  <div class="cot__body">
+    {/* role=button + tabindex porque un <input type=file> nativo no se
+        puede estilizar y un <button> no acepta drop de archivos. */}
+    <div class="drop" id="cot-drop" role="button" tabindex="0"
+         aria-label="Subir una foto de la prenda">
+      <strong>Sube una foto</strong>
+      <p>La prenda rota, la referencia que viste, la tela que tienes.</p>
+    </div>
+
+    <div class="prev" id="cot-prev" hidden>
+      <img id="cot-prev-img" alt="Vista previa de la foto que subiste" />
+      <button type="button" id="cot-quitar">Quitar</button>
+    </div>
+
+    <input type="file" id="cot-file" accept="image/jpeg,image/png,image/webp" hidden />
+
+    <label for="cot-desc" class="anota cot__label">Cuéntale a Olga</label>
+    <textarea
+      id="cot-desc" rows="3" maxlength="1200"
+      placeholder="Ej: se me dañó el cierre de esta chaqueta y le quiero entallar las mangas. La necesito para el otro viernes."
+    ></textarea>
+
+    {siteKey && <div id="cot-turnstile" class="cf-turnstile" data-sitekey={siteKey} data-size="flexible"></div>}
+
+    <Boton id="cot-go" ancho class="cot__go">Cotizar</Boton>
+    <p class="anota cot__nota">Estimado, no cotización final. Olga confirma por WhatsApp.</p>
+  </div>
+
+  {/* aria-live: el resultado llega async y un lector de pantalla necesita
+      que se le avise. Sin esto, el usuario ciego no sabe que ya cotizó. */}
+  <div class="res" id="cot-res" role="status" aria-live="polite" hidden></div>
+</div>
+
+{siteKey && <script is:inline async src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>}
+
+<script>
+  import { iniciarCotizador, type Refs } from "./cliente";
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+
+  const refs: Partial<Refs> = {
+    drop: $("cot-drop") ?? undefined,
+    file: $<HTMLInputElement>("cot-file") ?? undefined,
+    prev: $("cot-prev") ?? undefined,
+    prevImg: $<HTMLImageElement>("cot-prev-img") ?? undefined,
+    quitar: $<HTMLButtonElement>("cot-quitar") ?? undefined,
+    desc: $<HTMLTextAreaElement>("cot-desc") ?? undefined,
+    go: $<HTMLButtonElement>("cot-go") ?? undefined,
+    res: $("cot-res") ?? undefined,
+    turnstile: $("cot-turnstile") ?? undefined,
+  };
+
+  // Si falta un nodo obligatorio, no arrancamos a medias: la página sigue
+  // sirviendo y el usuario tiene el botón de WhatsApp igual.
+  const completo = (["drop","file","prev","prevImg","quitar","desc","go","res"] as const)
+    .every((k) => refs[k]);
+
+  if (completo) {
+    iniciarCotizador(refs as Refs, document.body.dataset.wa ?? "");
+  } else {
+    console.error("[cotizador] faltan nodos en el DOM");
+  }
+</script>
+
+<style>
+  .cot {
+    background: var(--hueso);
+    border: 1px solid var(--linea);
+    border-radius: var(--r);
+    overflow: hidden;
+    box-shadow: 0 1px 0 rgba(20,22,26,.05), 0 18px 46px -28px rgba(20,22,26,.42);
+  }
+  .cot__top {
+    padding: 18px 22px; border-bottom: 1px dashed var(--linea);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .cot__title { font-family: var(--display); font-weight: 600; font-size: 1.1rem; letter-spacing: -.02em; }
+  .cot__top .anota { margin-top: 3px; }
+  .cot__vivo { color: var(--coral); }
+  .cot__body { padding: 22px; }
+  .cot__label { display: block; margin-top: 16px; }
+  .cot__go { margin-top: 14px; }
+  .cot__nota { margin-top: 12px; text-align: center; }
+
+  .drop {
+    border: 1.5px dashed rgba(20,22,26,.28); border-radius: 10px;
+    padding: 26px 18px; text-align: center; cursor: pointer;
+    background: rgba(110,145,132,.05);
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .drop:hover, .drop.on { border-color: var(--salvia); background: rgba(110,145,132,.12); }
+  .drop strong { font-weight: 600; font-size: .95rem; }
+  .drop p { font-size: .9rem; color: var(--tiza); margin-top: 6px; }
+
+  .prev { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--linea); }
+  .prev img { width: 100%; height: 170px; object-fit: cover; }
+  .prev button {
+    position: absolute; top: 8px; right: 8px; border: 0; cursor: pointer;
+    background: rgba(20,22,26,.78); color: #fff; border-radius: 999px;
+    font-family: var(--anota); font-size: 10px; letter-spacing: .08em; padding: 5px 10px;
+  }
+
+  textarea {
+    width: 100%; margin-top: 8px; padding: 13px 14px;
+    border: 1px solid var(--linea); border-radius: 10px;
+    background: #fff; resize: vertical; min-height: 86px;
+    font-family: var(--texto); font-size: .95rem; color: var(--tinta);
+  }
+  textarea:focus {
+    outline: none; border-color: var(--salvia);
+    box-shadow: 0 0 0 3px rgba(110,145,132,.18);
+  }
+
+  #cot-turnstile { margin-top: 14px; }
+
+  /* ── Resultado ── se estila global porque lo pinta innerHTML desde el
+     cliente y el scoping de Astro no alcanza al HTML generado en runtime. */
+  .res { border-top: 1px dashed var(--linea); padding: 22px; background: #fff; }
+</style>
+
+<style is:global>
+  .res__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+  .res__tag {
+    font-family: var(--anota); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+    background: var(--pino); color: var(--hueso); border-radius: 3px; padding: 4px 8px; white-space: nowrap;
+  }
+  .res__tag--no { background: var(--coral); }
+  .res__precio {
+    font-family: var(--display); font-weight: 800; font-size: 1.9rem;
+    letter-spacing: -.04em; margin-top: 16px; color: var(--pino);
+  }
+  .res__p { font-size: .92rem; color: #4a4d4c; margin-top: 8px; }
+  .res__label { margin-top: 18px; }
+  .res__nota { margin-top: 12px; text-align: center; }
+  .res__grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--linea); border: 1px solid var(--linea);
+    border-radius: 8px; overflow: hidden; margin-top: 18px;
+  }
+  .res__cell { background: #fff; padding: 11px 12px; }
+  .res__cell .k {
+    font-family: var(--anota); font-size: 9px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--tiza); display: block; margin-bottom: 3px;
+  }
+  .res__cell .v { font-size: .88rem; font-weight: 600; }
+  .res ul { margin-top: 10px; padding-left: 0; list-style: none; }
+  .res li { font-size: .9rem; padding-left: 18px; position: relative; margin-bottom: 7px; color: #4a4d4c; }
+  .res li::before {
+    content: ""; position: absolute; left: 0; top: .62em;
+    width: 9px; height: 2px; background: var(--coral);
+  }
+  .spin {
+    display: inline-block; width: 13px; height: 13px;
+    border: 2px solid rgba(255,255,255,.35); border-top-color: #fff;
+    border-radius: 50%; animation: girar .7s linear infinite;
+  }
+  @keyframes girar { to { transform: rotate(360deg); } }
+</style>

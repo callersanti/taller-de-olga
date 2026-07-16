@@ -1,0 +1,14 @@
+---
+import { NEGOCIO } from "@/config/negocio";
+const anio = new Date().getFullYear();
+---
+<footer class="foot">
+  <div class="wrap foot__in">
+    <span class="anota">{NEGOCIO.nombre} · {NEGOCIO.zona} · {anio}</span>
+    <span class="anota">{NEGOCIO.redes.handle}</span>
+  </div>
+</footer>
+<style>
+  .foot { margin-top: 96px; border-top: 1px solid var(--linea); padding-block: 32px; }
+  .foot__in { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; align-items: center; }
+</style>

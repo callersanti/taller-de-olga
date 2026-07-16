@@ -1,0 +1,14 @@
+{
+  // Removed extends because the parent Astro config was not found in the environment.
+  // If you have the astro package installed, you can restore this to:
+  // "extends": "astro/tsconfigs/tsconfig",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"],
+  "compilerOptions": {
+    "ignoreDeprecations": "6.0",
+    "baseUrl": ".",
+    "paths": { "@/*": ["./src/*"] },
+    "forceConsistentCasingInFileNames": true,
+    "strict": true
+  }
+}

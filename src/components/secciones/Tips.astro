@@ -1,0 +1,98 @@
+---
+import { getCollection } from "astro:content";
+import Corte from "@/components/Corte.astro";
+import Pieza from "@/components/Pieza.astro";
+import Boton from "@/components/Boton.astro";
+import { NEGOCIO } from "@/config/negocio";
+
+/**
+ * Lee de la colección, no de un array pegado a mano: publicar un tip es crear
+ * un .md y ya — aparece aquí y en /tips sin tocar componentes.
+ *
+ * Los borradores se filtran solo en producción, así en `dev` sí los ves.
+ */
+const todos = await getCollection("tips", ({ data }) => import.meta.env.DEV || !data.borrador);
+const tips = todos.sort((a, b) => a.data.orden - b.data.orden).slice(0, 5);
+---
+
+<section class="wrap" id="tips">
+  <Corte />
+  <Pieza numero="05" titulo="Tips rápidos" />
+
+  <div class="cabeza">
+    <h2>Lo que Olga sabe<br />y nadie te dijo.</h2>
+    <p class="lead">
+      Cuarenta años de oficio caben en tips de tres minutos. Sin tendencias,
+      sin relleno — cosas que puedes usar hoy con la ropa que ya tienes.
+    </p>
+  </div>
+
+  <ul class="tips">
+    {tips.map((t, i) => (
+      <li class="tip">
+        <a href={`/tips/${t.id}`}>
+          <span class="tip__n">{String(i + 1).padStart(3, "0")}</span>
+          <span>
+            <h3>{t.data.titulo}</h3>
+            <p>{t.data.resumen}</p>
+            <span class="anota tip__meta">{t.data.categoria} · {t.data.minutos} min de lectura</span>
+          </span>
+          <span class="tip__ir" aria-hidden="true">Leer →</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  {/* El blog no es un blog: es un motor de contenido. Un tip = un post +
+      un TikTok + un carrusel. Si no se sostiene esa cadencia, esta sección
+      se borra: una sección abandonada grita más fuerte que una ausente. */}
+  <div class="motor">
+    <div>
+      <p class="anota">Cada tip es también un video</p>
+      <p class="motor__p">Los publicamos en TikTok e Instagram como <strong>{NEGOCIO.redes.handle}</strong>.</p>
+    </div>
+    <div class="motor__btns">
+      <Boton href={NEGOCIO.redes.tiktok} variante="linea" externo class="mini">TikTok</Boton>
+      <Boton href={NEGOCIO.redes.instagram} variante="linea" externo class="mini">Instagram</Boton>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cabeza { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 30px; }
+  .cabeza h2 { max-width: 13ch; }
+  .cabeza .lead { max-width: 42ch; margin: 0; }
+
+  .tips { list-style: none; border-top: 1px solid var(--linea); }
+  .tip a {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 28px; align-items: baseline;
+    padding: 24px 14px; text-decoration: none; border-bottom: 1px dashed var(--linea);
+    transition: background .2s ease, padding-left .2s ease;
+  }
+  .tip a:hover, .tip a:focus-visible { background: var(--hueso); padding-left: 24px; }
+  .tip a:hover .tip__ir { opacity: 1; transform: translateX(0); }
+  .tip__n { font-family: var(--anota); font-size: 11px; font-weight: 600; color: var(--coral); }
+  .tip h3 { font-size: 1.18rem; font-weight: 600; }
+  .tip p { font-size: .9rem; color: var(--tiza); margin-top: 4px; max-width: 58ch; }
+  .tip__meta { display: block; margin-top: 8px; }
+  .tip__ir {
+    font-family: var(--anota); font-size: 11px; letter-spacing: .1em; color: var(--pino);
+    opacity: 0; transform: translateX(-6px); white-space: nowrap;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+
+  .motor {
+    margin-top: 28px; padding: 22px 24px;
+    border: 1px dashed var(--linea); border-radius: var(--r);
+    background: rgba(110,145,132,.08);
+    display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+  }
+  .motor__p { font-size: .95rem; margin-top: 4px; }
+  .motor__btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .mini { padding: 11px 20px; font-size: .88rem; }
+
+  @media (max-width: 760px) {
+    .tip a { grid-template-columns: auto 1fr; gap: 16px; }
+    .tip__ir { display: none; }
+  }
+</style>

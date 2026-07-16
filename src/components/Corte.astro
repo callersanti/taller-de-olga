@@ -1,0 +1,12 @@
+---
+/** Línea de corte entre piezas del molde, con su marca de piquete. */
+---
+<div class="corte" aria-hidden="true"></div>
+<style>
+  .corte { position: relative; border-top: 1px dashed var(--linea); margin-top: 96px; }
+  .corte::before {
+    content: ""; position: absolute; top: -5px; left: 0;
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--papel); border: 1px dashed var(--linea);
+  }
+</style>

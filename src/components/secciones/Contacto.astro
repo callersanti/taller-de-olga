@@ -1,0 +1,93 @@
+---
+import Pieza from "@/components/Pieza.astro";
+import Boton from "@/components/Boton.astro";
+import { NEGOCIO, linkWhatsApp } from "@/config/negocio";
+
+const PASOS = [
+  { n: "01", titulo: "Cotiza", texto: "Subes la foto arriba o escribes por WhatsApp." },
+  { n: "02", titulo: "Olga confirma", texto: "Precio real, fecha real. Si no se puede, te lo dice." },
+  { n: "03", titulo: "Entregas la prenda", texto: "Cita en Guayabal o punto de encuentro. La dirección se pasa por WhatsApp." },
+  { n: "04", titulo: "Recoges", texto: "Te avisamos cuando esté. Si algo no quedó, se corrige sin cobro." },
+] as const;
+
+// Los datos se derivan de la config: nada escrito dos veces.
+const DATOS = [
+  { k: "Zona", v: NEGOCIO.zona, nota: "Dirección exacta por WhatsApp" },
+  { k: "Atención", v: NEGOCIO.atencion },
+  { k: "Pagos", v: NEGOCIO.pagos.join(" · ") },
+  { k: "Arreglos", v: NEGOCIO.tiempos.arreglos },
+  { k: "A la medida", v: NEGOCIO.tiempos.aLaMedida },
+  { k: "Redes", v: NEGOCIO.redes.handle },
+] as const;
+
+const wa = linkWhatsApp("Hola Olga! Vi la página y quiero preguntarte por un trabajo.");
+---
+
+<section class="wrap contacto" id="contacto">
+  <Pieza numero="06" titulo="Cómo pedir" />
+
+  <ol class="pasos">
+    {PASOS.map((p) => (
+      <li class="paso">
+        <span class="anota">Paso {p.n}</span>
+        <b>{p.titulo}</b>
+        <span class="paso__t">{p.texto}</span>
+      </li>
+    ))}
+  </ol>
+
+  <div class="grid">
+    <div>
+      <h2>Escríbele.<br />Contesta ella.</h2>
+      <p class="lead">
+        No hay bot, no hay call center. Del otro lado hay una señora que lleva
+        {NEGOCIO.aniosOficio} años cosiendo y que va a preguntarte cosas que no
+        se te habían ocurrido.
+      </p>
+      <div class="redes">
+        <Boton href={wa} externo>WhatsApp</Boton>
+        <Boton href={NEGOCIO.redes.instagram} variante="linea" externo>Instagram</Boton>
+        <Boton href={NEGOCIO.redes.tiktok} variante="linea" externo>TikTok</Boton>
+      </div>
+    </div>
+
+    <dl class="datos">
+      {DATOS.map((d) => (
+        <div class="dato">
+          <dt class="anota">{d.k}</dt>
+          <dd class="dato__v">
+            {d.v}
+            {"nota" in d && d.nota && <><br /><span class="anota">{d.nota}</span></>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .contacto { padding-top: 96px; }
+  .pasos {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; list-style: none;
+    border: 1px solid var(--linea); border-radius: var(--r);
+    overflow: hidden; background: var(--linea); margin-bottom: 64px;
+  }
+  .paso { background: var(--hueso); padding: 22px; }
+  .paso b { font-family: var(--display); font-weight: 600; font-size: 1.02rem; display: block; margin: 8px 0 5px; }
+  .paso__t { font-size: .88rem; color: var(--tiza); }
+
+  .grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: start; }
+  .grid h2 { max-width: 12ch; }
+  .grid .lead { margin-top: 18px; }
+  .redes { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+
+  .datos { border-top: 1px dashed var(--linea); }
+  .dato {
+    border-bottom: 1px dashed var(--linea); padding: 15px 0;
+    display: flex; justify-content: space-between; gap: 18px; align-items: baseline;
+  }
+  .dato__v { font-weight: 600; font-size: .95rem; text-align: right; }
+
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; gap: 34px; } }
+  @media (max-width: 860px) { .pasos { grid-template-columns: 1fr; } }
+</style>
